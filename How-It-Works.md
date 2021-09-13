@@ -4,7 +4,7 @@ IPS tackles the coordinate problem in Starbase. Since players have no access to 
 
 ## The Foundations
 
-IPS and other positioning systems utilize 4 developer-placed transmission stations located around the Origin stations. Each transmission station broadcasts on the same channel, and a receiver on board a player ship can listen to that channel to receive a signal. The strength of that signal directly correlates to the receiver's distance from the transmitter.
+IPS and other positioning systems utilize 4 developer-placed transmission stations located around the Origin stations. Each transmission station broadcasts on the same channel, and a receiver on board a player ship can listen to that channel to receive a signal. The strength of that signal directly maps to the receiver's distance from the transmitter.
 
 Thus, we can one distance for each of the 4 transmitter stations. Using those 4 distances, we are able to mathematically deduce our coordinates.
 
