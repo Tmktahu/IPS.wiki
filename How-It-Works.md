@@ -8,6 +8,8 @@ IPS and other positioning systems utilize 4 developer-placed transmission statio
 
 Thus, we can get one distance for each of the 4 transmitter stations. Using those 4 distances, we are able to mathematically deduce our coordinates.
 
+If you are curious how this works with Mono Receiver Mode, check out [Mono Receiver Mode](https://github.com/Tmktahu/IPS/wiki/Mono-Receiver-Mode).
+
 ## The Equations
 
 The core equations that power IPS are as follows:
