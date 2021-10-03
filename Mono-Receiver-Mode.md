@@ -72,3 +72,34 @@ s=m-:a u=(p*p-q+g)/h v=(q-r+u*cn+ci)/cj :AT=wt i=14 goto11
 When we plug this into the game, we can see how it executes:
 
 <img src="https://i.imgur.com/VfdQpCP.gif" width="50%">
+
+## When should we go Mono Mode?
+
+The last bit is to add some logic that automatically switches to Mono Mode when needed. To do this on 1 line, we manipulate some runtime errors.
+
+When you try to access a global variable `:example` that doesn't exist on the ship's network, the line execution stops right there and throws a runtime error which skips the rest of the line. But, it doesn't runtime error if you try to **set** a variable. Only when you try to **access** one.
+
+So, we can manipulate this to flip to Mono Mode by trying to access the signal strength of receiver B after we set the target messages for Quad mode. The code looks like this:
+`mn=1 fm=mm+mx :AT=nt :BT=st :CT=et :DT=wt mn*=:b<=0 fm=qm+mx`
+
+Which is...
+```
+// Set Mono Mode to 1 (true)          
+mn=1     
+
+// Set display to "Mono Mode"
+fm=mm+mx
+
+// Set all target messages. Even if BT, CT, or DT don't exist, this doesn't runtime error.
+:AT=nt :BT=st :CT=et :DT=wt
+
+// This part is the black magic.
+// First it tries to to access :b. If :b does NOT exist on the network the line errors and skips the rest, leaving the system in Mono Mode.
+// If there was no error then :b exists and we check if it is less-than-or-equal-to 0. If :b is set up right and working, then it evaluates to 0 which flips mn to zero, aka setting Mono Mode to 0 (false).
+mn*=:b<=0
+
+// And then if this part runs then we are meant to be in Quad Mode, so we set display to "Quad Mode".
+fm=qm+mx
+```
+
+And with that we have Mono Receiver Mode working. Ezpz.
