@@ -1,6 +1,6 @@
 # Chip Execution Queueing
 
-Before I dip into this, massive shoutout to the people in the [Cylon Discord](https://discord.gg/rmu6aCr). Past conversations about this topic and examples provided in discord gave me the threads I needed to start experimenting in-game to sort all this out. Specifically Nyefari's, highCard's, and Azurethi's comments were key.
+Before I dip into this, massive shoutout to the people in the [Cylon Discord](https://discord.gg/rmu6aCr). Past conversations about this topic and examples provided in discord gave me the threads I needed to start experimenting in-game to sort all this out. Specifically Nyefari's, highCard's, Azurethi's, Firestar99's, and Antani's comments were key.
 
 ## Ordered Math Requirements
 
@@ -25,7 +25,7 @@ In addition, the order different chips are executed in a given tick is chosen ra
 
 As per [the wiki](https://wiki.starbasegame.com/index.php/YOLOL_Chip), YOLO chips have a `ChipWait` field that allows us to control execution of a chip.
 
-- Negative values = pause execution
+- Negative values = pause execution (note this 'paused time' must last for at least 1 tick)
 - `0` = execute
 - Positive values = delay execution for the set number of ticks
 
@@ -102,10 +102,14 @@ All together, you end up with this flow:
 
 And that's how we can execute chips in a deterministic order.
 
+## Chaining Daisychains
+
+With one of these, you are limited to executing 10 chips in order. But you can extend the daisychain to include more than 1 Memory Relay by having the second relay pick up where the last one left off. So if the first relay ended on Q10, then the second relay starts on Q10 and continues to Q20.
+
 ## Limitations
 
 Unfortunately there are a few limitations with this method.
 
 First, it takes 2 ticks to go through the whole execution loop. One tick is used for chip execution and the second tick is use to reset all chipwait values to -1 so it works right the next time around. As far as I am aware, there is no way around this. But I am curious about if there is a way to combine two of these systems to run in opposite states of each other, so while one daisy chain is resetting, the other is executing.
 
-And then the second limitation is the number of memory slots in a Memory Relay. Using this method you can only execute 10 chips in order. In most cases this should be fine, and theoretically you might be able to use one daisychain to spin off others as needed. So this may be a limitation you can get around.
+Secondly, having 2 chips simultaneously trying to set the chipwait value of another to -1 and 0 at the same time is normally fine when you have only one pair of them. But when you start to add more of these pairs, chip timings across the ship start to wig out. How much they wig out and whether or not there is a solution still requires some testing.
