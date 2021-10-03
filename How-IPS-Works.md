@@ -1,4 +1,4 @@
-# How It Works
+# How IPS Works
 
 IPS tackles the coordinate problem in Starbase. Since players have no access to a built-in game coordinate system, we need to program it ourselves.
 
