@@ -70,4 +70,5 @@ s=m-:a u=(p*p-q+g)/h v=(q-r+u*cn+ci)/cj :AT=wt i=14 goto11
 ```
 
 When we plug this into the game, we can see how it executes:
-![](https://i.imgur.com/Ir0JwUC.gifv)
+
+<img src="https://i.imgur.com/Ir0JwUC.gif" width="50%">
