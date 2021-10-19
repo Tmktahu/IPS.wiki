@@ -49,7 +49,7 @@ Every single coordinate lined up perfectly. These were taken while treating the 
 
 Given how stupidly pretty these measurements are, I would put forth that the origin and transmitter stations were placed in the world by the developers on a grid such that the Warp Gate rests on an axis defined by game's engine coordinate system. My guess is the Warp Gate is either `[0, 0, 0]`, or sits on the same axis the planet and is offset by a great distance (`[1000000000, 0, 0]` for example).
 
-In addition, the coordinate of every origin station was taken with respect to the floating "Origin Station #" text that appears with your distance to the origin station. So I also put forth that the origin station's floating text marker is also the station object's center point in the code.
+In addition, the coordinate of every origin station was taken with respect to the floating "Origin Station #" text that appears with your distance to the origin station. So I also put forth that the origin station's floating text marker is also the station's 'object center' point in the code.
 
 Therefore, I firmly believe that using the Warp Gate as the origin point of a coordinate system gives us coordinates that are either 'dev coordinates' or are dev coordinates offset down the axis the planet and Warp Gate share. I have decided to call this coordinate grid configuration the "Sacred Grid".
 
