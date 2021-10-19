@@ -71,4 +71,4 @@ These are the offset measurements we got:
 
 TODO PASTE OFFSETS
 
-IPS has been configured to shift all points by this small amount so by default it rests on the Sacred Grid, and any further origin point modifications are based on the Sacred Grid.
+IPS has been configured to shift all points by this small amount so by default it rests on the Sacred Grid, and any further origin point modifications are then based on the Sacred Grid.
