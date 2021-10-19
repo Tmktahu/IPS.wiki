@@ -65,4 +65,10 @@ I believe the transmitter station 'object center' is the very middle of the tran
 
 But the tricky part is that the transmitter devices can't be moved and they provide GPS systems with the distances from their position. We can't fix the transmitter device positions. But, we can slightly shift the grid after coordinate calculation has been done so the final coordinate lies on the Sacred Grid.
 
+To find this small offset, I worked with spedione#9006 to position a ship using Mono Mode IPS as close to an origin station's floating text as humanly possible. It was a team effort because the station text is hidden once you are within a minimum of 100m of it. We recorded the coordinate and used it to calculate the offset needed to bring IPS's grid in line with the Sacred Grid.
+
+These are the offset measurements we got:
+
+TODO PASTE OFFSETS
+
 IPS has been configured to shift all points by this small amount so by default it rests on the Sacred Grid, and any further origin point modifications are based on the Sacred Grid.
