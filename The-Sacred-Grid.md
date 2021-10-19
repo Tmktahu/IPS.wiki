@@ -47,7 +47,7 @@ export const TRANSMITTER_STATIONS = [
 
 Every single coordinate lined up perfectly. These were taken while treating the Warp Gate as `[0, 0, 0]`.
 
-Given how stupidly pretty these measurements are, I would put forth that the origin and transmitter stations were placed in the world by the developers on a grid such that the Warp Gate rests on an axis of game's engine coordinate system. My guess is the Warp Gate is either `[0, 0, 0]`, or sits on the same axis the planet and is offset by a great distance (`[1000000000, 0, 0]` for example).
+Given how stupidly pretty these measurements are, I would put forth that the origin and transmitter stations were placed in the world by the developers on a grid such that the Warp Gate rests on an axis defined by game's engine coordinate system. My guess is the Warp Gate is either `[0, 0, 0]`, or sits on the same axis the planet and is offset by a great distance (`[1000000000, 0, 0]` for example).
 
 In addition, the coordinate of every origin station was taken with respect to the floating "Origin Station #" text that appears with your distance to the origin station. So I also put forth that the origin station's floating text marker is also the station object's center point in the code.
 
