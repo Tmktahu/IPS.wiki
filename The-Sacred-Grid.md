@@ -49,26 +49,27 @@ Every single coordinate lined up perfectly. These were taken while treating the 
 
 Given how stupidly pretty these measurements are, I would put forth that the origin and transmitter stations were placed in the world by the developers on a grid such that the Warp Gate rests on an axis defined by game's engine coordinate system. My guess is the Warp Gate is either `[0, 0, 0]`, or sits on the same axis the planet and is offset by a great distance (`[1000000000, 0, 0]` for example).
 
-In addition, the coordinate of every origin station was taken with respect to the floating "Origin #" text that appears with your distance to the origin station. So I also put forth that the origin station's floating text marker is also the station's 'object center' point in the code.
-
-Therefore, I firmly believe that using the Warp Gate as the origin point of a coordinate system gives us coordinates that are either 'dev coordinates' or are dev coordinates offset down the axis the planet and Warp Gate share. I have decided to call this coordinate grid configuration the "Sacred Grid".
+I firmly believe that using the Warp Gate as the origin point of a coordinate system gives us coordinates that are either 'dev coordinates' or are dev coordinates offset down the axis the planet and Warp Gate share. I have decided to call this coordinate grid configuration the "Sacred Grid".
 
 ## Transmitter Station Inconsistencies
 
-While flying from station to station measuring their coordinates, my measurements were slightly off by about ~150 meters from the perfect numbers you see above. It took me a bit, but I realized this ~150m offset was due to the way the transmitter stations are set up.
+While flying from station to station measuring their coordinates, I was using the floating "Origin #" text as a location for measurements. Each time my measurements were slightly off by about ~150 meters from the perfect numbers you see above. It took me a bit, but I realized this ~150m offset was most likely due to the way the transmitter stations are set up in combination with how the origin stations are rotated.
 
-Given origin stations are placed on a grid have have a defined 'object center', we can assume that transmitter stations are the same way. In addition, each transmitter station has a physical 'transmitter' device that is mounted onto the station.
+Given origin stations are placed on a grid and probably have a defined 'object center', we can assume that transmitter stations are the same way. In addition, each transmitter station has a physical 'transmitter' device that is mounted onto the station.
 
-But because of the ~150m offset I was seeing at the origin stations, I believe the position of the transmitter devices and the transmitter station 'object center' are **not** in line with each other.
+But, chances are the transmitter devices and the transmitter station 'object center's do not align with each other. I'd like to believe the transmitter station 'object center' is the very middle of the transmitter station inside the glowing part, but there is no way to be sure. Though, I did notice some other interesting properties about the transmitter stations while I was taking measurements:
 
-I believe the transmitter station 'object center' is the very middle of the transmitter station inside the glowing part. But the transmitter devices are mounted on a corner of the transmitter station. Because of this, the transmitter devices do not perfectly rest on the Sacred Grid, which then results in any calculated coordinates being ~150m offset from the Sacred Grid.
+- Every transmitter station is perfectly aligned to the world's coordinate grid.
+- Every transmitter device on each station is in the exact same spot.
 
-But the tricky part is that the transmitter devices can't be moved and they provide GPS systems with the distances from their position. We can't fix the transmitter device positions. But, we can slightly shift the grid after coordinate calculation has been done so the final coordinate lies on the Sacred Grid.
+In addition, the distance from the floating "Origin #" text and the station's pretty-coordinate was very consistent. But the direction the text was away from the pretty-coordinate differed from station to station. This leads me to believe that the floating "Origin #" text is NOT the 'object center' of the station, but is offset.
 
-To find this small offset, I worked with spedione#9006 to position a ship using Mono Mode IPS as close to an origin station's floating text as humanly possible. It was a team effort because the station text is hidden once you are within a minimum of 100m of it. We recorded the coordinate and used it to calculate the offset needed to bring IPS's grid in line with the Sacred Grid.
+Unfortunately this means that I have no point of reference for an 'object center' for any station. The best I can do is make an educated guess. I experimented with shifting the grid to line up with the transmitter station's glowing piece, but the shift did not reveal any obvious 'object center's for any origin stations.
 
-These are the offset measurements we got:
+Unless a method is discovered to determine a point on a station that is known to be on the world coordinate grid, there is no way to shift my grid to match, which means it boils down to personal preference.
 
-TODO PASTE OFFSETS
+Since space on YOLOL chips is priceless, I decided to not shift the grid away from the transmitter devices. While we are probably not 100% matching the world grid, I think we're pretty damn close for now.
 
-IPS has been configured to shift all points by this small amount so by default it rests on the Sacred Grid, and any further origin point modifications are then based on the Sacred Grid.
+These are the offset measurements I got from the transmitter stations:
+
+`Transmitter Device Coordinate = [x, y, z], Transmitter Station Center Coordinate = [x, y - 100, z + 125]`
