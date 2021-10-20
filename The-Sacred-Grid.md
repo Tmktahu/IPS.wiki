@@ -60,7 +60,7 @@ Given origin stations are placed on a grid and probably have a defined 'object c
 But, chances are the transmitter devices and the transmitter station 'object center's do not align with each other. I'd like to believe the transmitter station 'object center' is the very middle of the transmitter station inside the glowing part, but there is no way to be sure. Though, I did notice some other interesting properties about the transmitter stations while I was taking measurements:
 
 - Every transmitter station is perfectly aligned to the world's coordinate grid.
-- Every transmitter device on each station is in the exact same spot.
+- Every transmitter device on each station is in the exact same spot (south west corner).
 
 In addition, the distance from the floating "Origin #" text and the station's pretty-coordinate was very consistent. But the direction the text was away from the pretty-coordinate differed from station to station. This leads me to believe that the floating "Origin #" text is NOT the 'object center' of the station, but is offset.
 
