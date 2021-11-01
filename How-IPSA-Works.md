@@ -10,11 +10,11 @@ This page will talk about the asynchronous nature of IPSA and how the code was s
 
 But doing this is tricky because we are using Fang's Method to calculate our coordinates. For the most compact math, the calculation for `Y` depends on `X` and the calculation for `Z` depends on both `X` and `Y`.
 
-In addition, we perform post-calculation rotations on the point and then offset it to achieve a custom origin point. All this math needs to be done in order, which means cutting things up to be async is a bit of juggle.
+In addition, we perform post-calculation rotations on the point and then offset it to achieve a custom origin point. All this math needs to be done in order, which means cutting things up to be async is a bit of a juggle.
 
 ## Chip Async Behavior
 
-In addition, chips are weird. The execution time for a YOLOL chip is 0.2 seconds mean time. This means that over the course of 1 second, the mean execution time is 0.2 seconds. And that means that the per-line execution is not exactly 0.2 seconds. It can vary. And because it can very, chips that are running asynchronously from each other will drift apart. Even if they started at the exact same moment, they will eventually drift.
+In addition, chips are weird. The execution time for a YOLOL chip is 0.2 seconds _mean_ time. This means that over the course of 1 second, the mean execution time is 0.2 seconds. And that means that the per-line execution is **not** exactly 0.2 seconds. It can vary. And because it can very, chips that are running asynchronously from each other will drift apart. Even if they started at the exact same moment, they will eventually drift.
 
 In addition, the order in which chips are executed in a given tick is random. [Execution Queueing](https://github.com/Tmktahu/IPS/wiki/Chip-Execution-Queueing) can be used to solve this problem, but it's sort of a black-magic solution and is at risk of being patched out of the game. So ideally we want a solution that works with a random execution order.
 
@@ -25,7 +25,7 @@ While some calculations require other calculations to happen first, we can side-
 So we cut up the IPS logic into pieces that take inputs and spit out outputs, and save those ins/outs in global variables stored in memory chips. After doing that, we end up with the following chips:
 
 - `IPSA_1` handles grabbing receiver values and prepares them for the next step of calculation.
-- `IPSA_2` calculates the raw [X, Y, Z] values. I was lucky that I could fit all three coordinate calculations on 1 line.
+- `IPSA_2` calculates the raw `[X, Y, Z]` values. I was lucky that I could fit all three coordinate calculations on 1 line.
 - `IPSA_3` performs the bulk of the rotation math on the raw coordinates, but can't finish it.
 - `IPSA_4` finishes the rotation math and applies the origin offset.
 
@@ -33,16 +33,16 @@ From there, we step into velocity calculation.
 
 ## Velocity and Receiver Update Rate Problems
 
-Adding velocity calculations into the mix isn't tricky, but I ran into an annoying 'bug' in the process. Put simply, 0.2 seconds is too fast.
+Adding velocity into the mix isn't hard, but I ran into an annoying 'bug' in the process. Put simply, 0.2 seconds is too fast.
 
 From what I can tell, receivers don't update at 0.2 seconds. They update at about 0.3-0.35 seconds. This means that code running at 0.2 seconds ends up being offset from the receivers, which results in a couple problematic states.
 
-1. The current coordinate value is the same as the previous one because the receivers didn't update fast enough before the IPS system grabbed the receiver distances. This causes velocity calculations to 0 out. I call this the '0 error state'.
+1. The current coordinate value is the same as the previous one because the receivers didn't update fast enough before IPSA grabbed the receiver signal strengths. This causes velocity calculations to 0 out. I call this the `0 error state`.
 2. The previous coordinate is actually from 2 updates ago, which means the velocity calculations think you've traveled twice the distance and are thus going twice as fast. I call this the `double error state`.
 
 These two states caused me a world of headache, because there is no simple way to deal with them. My first hope was to try and flat out drop the velocity calculations when either of these states occur, but to this day I've been unable to write reliable error checking code to do it.
 
-So, my currently solution is to rely on smoothing to dull the errors down as much as possible. At this time, the velocity calculations are using exponential smoothing to blot out the error states as much as possible. When we calculate speed, we end up needing to multiply the magnitude of the velocity vector by 5 to achieve proper m/s units, which also multiplies the error by 5. So we have an additional layer of smoothing on speed to try and handle that as well.
+So, my current solution is to rely on smoothing. At this time, the velocity calculations are using exponential smoothing to smother the error states as much as possible. When we calculate speed, we end up needing to multiply the magnitude of the velocity vector by 5 to achieve proper `m/s` units, which also multiplies the error by 5. So we have an additional layer of smoothing on speed to try and handle that as well.
 
 With all that in place, we end up with the following chips:
 
@@ -53,20 +53,20 @@ With all that in place, we end up with the following chips:
 
 ## Setup, Display, and External vs Internal Networks
 
-At this point, we're doing pretty good. But the number of global variables we are using is very high... we're at like 1.5 memory chips. And most of those global variables are 1-character variables, which can be very annoying for complex ship systems to deal with. Many other systems may need to use 1-character global variables, so we want to try and be respectful to the ship's set of available globals.
+At this point, we're doing pretty good. But the number of global variables we are using is very high... we're at like 1.5 memory chips. And most of those global variables are 1-character variables, which can be very annoying for complex ship systems to deal with. Many other systems may need to use 1-character global variables, so we want to try and be respectful of other systems and minimize our footprint on the ship's available global variables.
 
 There are two solutions.
 
-1. Rename our globals to be 2-character variables as much as possible and hope we don't have any conflicting names with other systems.
+1. Rename our globals to be 2-or-more-character variables as much as possible and hope we don't have any conflicting names with other systems.
 2. Isolate our system from the rest of the ship's network.
 
 Thanks to memory relays, option #2 is simple to do. We stick all our logic on the left side of a memory relay and only connect it via the right side of the relay. This way we not only output specific global variables, but they can also be renamed for further customization.
 
-But this poses a new problem. Memory relays completely separate networks. And the receivers are going to be a part of the ship's network. So our IPS calculations that are behind the relay can't access the receivers or the display text panel.
+But this poses a new problem. Memory relays **completely** separate networks. And receivers are going to be a part of the external ship network. So our IPSA calculations that are behind the relay can't access the receivers or the display text panel.
 
-So, we move setup and display logic to a dedicated chip that lives outside the isolated IPS network and remains connected to the general ship network. But we still have a problem. Even though the receivers are being set correctly and we can write to the text panel, the internal IPS logic still can't access the `a, b, c, d` signal strength values on the receivers.
+So, we move setup and display logic to a dedicated chip that lives outside the isolated IPSA network and remains connected to the external ship network. But we still have a problem. Even though the receivers are being set correctly and we can write to the text panel, the internal IPSA logic still can't access the `a, b, c, d` signal strength values on the receivers.
 
-To solve this, we need to add a second memory relay that is upside-down compared to the first. It acts as our 'input' into the isolated IPS system. All this guy handles is piping `a, b, c, d` into the isolated IPS network so they can be used.
+To solve this, we need to add a second memory relay that is upside-down compared to the first. It acts as our 'input' into the isolated IPSA system. All this guy handles is piping `a, b, c, d` into the isolated IPSA network so they can be used.
 
 With all this, we end up with:
 
