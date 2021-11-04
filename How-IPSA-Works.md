@@ -42,7 +42,7 @@ From what I can tell, receivers don't update at 0.2 seconds. They update at abou
 
 These two states caused me a world of headache, because there is no simple way to deal with them. My first hope was to try and flat out drop the velocity calculations when either of these states occur, but to this day I've been unable to write reliable error checking code to do it.
 
-So, my current solution is to rely on smoothing. At this time, the velocity calculations are using exponential smoothing to smother the error states as much as possible. When we calculate speed, we end up needing to multiply the magnitude of the velocity vector by 5 to achieve proper `m/s` units, which also multiplies the error by 5. So we have an additional layer of smoothing on speed to try and handle that as well.
+So, my current solution is to primarily rely on smoothing. At this time, the velocity calculations are dropping 0 errors and using exponential smoothing to smother the double error states as much as possible. When we calculate speed, we end up needing to multiply the magnitude of the velocity vector by 5 to achieve proper `m/s` units, which also multiplies the error by 5. So we have an additional layer of smoothing on speed to try and handle that as well.
 
 With all that in place, we end up with the following chips:
 
@@ -50,6 +50,18 @@ With all that in place, we end up with the following chips:
 - `IPSA_6_Velocity2` handles the Y component of the velocity vector, outputting both raw and normalized versions.
 - `IPSA_7_Velocity3` handles the Z component of the velocity vector, outputting both raw and normalized versions.
 - `IPSA_8_Speed` calculates the speed from the raw velocity vector.
+
+## IPSA Queued
+
+Another attempt to try and handle the error in velocity calculations was to run the entire system on an [execution queue](https://github.com/Tmktahu/IPS/wiki/Chip-Execution-Queueing). The theory was that many zero errors were due to random chip execution order shenanigans.
+
+In practice this was true, but with side effects. Running the code through an execution queue did indeed reduce the number of 0 errors, but it also increased the number of double errors and make them more for frequent and consistent.
+
+Because all the code was running in the correct order, the errors were merely standardized. Almost like clockwork I would get a normal reading, a double error, normal, double, ect.
+
+It was so reliable in fact, that I realized I could use the error itself to correct for it. So the IPSA Queued versions of the velocity and speed chips actually substitute the exponential smoothing for dividing the new coordinate deltas by the ratio of `current/previous`. This way if there is a double error, the resulting value is divided by 2. So the error corrects for itself.
+
+This method turned out to give much more stable velocity calculations. But it requires the execution queue which limits the update rate to 0.4 seconds. Attempting this method with the standard IPSA implementation did not work well.
 
 ## Setup, Display, and External vs Internal Networks
 
