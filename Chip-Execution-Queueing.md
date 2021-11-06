@@ -53,7 +53,7 @@ Now the black magic part. From what I understand (and I could be wrong), when yo
 
 So, we can use the Memory Relay to set chipwait values in order, which then causes the respective chips to execute in order. The trick is to use the Memory Relay to handle the daisy chaining.
 
-For the following is a setup for a simple example.
+Lets walk through a simple example.
 
 First, these are the three chips that have the separate code we want to execute in order.
 ```
