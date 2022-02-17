@@ -1,6 +1,6 @@
 # The Sacred Grid
 
-While developing [Atlas](), I needed to take in-game coordinate measurements of the origin and transmitter stations so I could place the needed points in the map. As I began taking measurements I noticed that my numbers were very, very close to being perfect numbers. After three origin stations, my suspicions were confirmed.
+While developing [Atlas](https://github.com/Tmktahu/atlas), I needed to take in-game coordinate measurements of the origin and transmitter stations so I could place the needed points in the map. As I began taking measurements I noticed that my numbers were very, very close to being perfect numbers. After three origin stations, my suspicions were confirmed.
 
 These are the in-game coordinate measurements I got for every origin station and transmitter station around Eos:
 ```js
@@ -73,3 +73,15 @@ Since space on YOLOL chips is priceless, I decided to not shift the grid away fr
 These are the offset measurements I got from the transmitter stations:
 
 `Transmitter Device Coordinate = [x, y, z], Transmitter Station Center Coordinate = [x, y - 100, z + 125]`
+
+## The Eos SafeZone
+
+While developing [Atlas](https://github.com/Tmktahu/atlas), I took measurements of the Eos safezone in-game to try and determine what the depth of the area was. I discovered that the edge of the safezone was 60km away from the warp gate into the belt, but only 40km away from the warp gate out towards Eos.
+
+This indicates the depth of the safezone is 100km diameter, or 50km radius. But it also shows that the safezone is not centered on the warp gate.
+
+The center of the Eos safezone is actually 10km away from the warp gate towards the belt. This also happens to be the exact X-offset of the Origin Stations closest to the warp gate. This could possibly mean that the true origin of the game is actually the center of the safezone, and the warp gate is 10km away from that origin in the direction of Eos.
+
+If this were the case, then all the above X-coordinates of the Origin Stations would be -10km, making them much prettier.
+
+But despite this, I maintain that using the warp gate is the ideal origin point for in-game usability. The warp gate is a defined structure unlikely to ever be moved and the structure's animation can be seen from an incredible distance away. It is also much easier to reference where the origin point is while it is tethered to a structure.
