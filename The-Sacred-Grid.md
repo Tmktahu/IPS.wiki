@@ -80,7 +80,7 @@ While developing [Atlas](https://github.com/Tmktahu/atlas), I took measurements 
 
 This indicates the depth of the safezone is 100km diameter, or 50km radius. But it also shows that the safezone is not centered on the warp gate.
 
-The center of the Eos safezone is actually 10km away from the warp gate towards the belt. This also happens to be the exact X-offset of the Origin Stations closest to the warp gate. This could possibly mean that the true origin of the game is actually the center of the safezone, and the warp gate is 10km away from that origin in the direction of Eos.
+The center of the Eos safezone is actually 10km away from the warp gate towards the belt. This also happens to be the exact X-offset of the Origin Stations closest to the warp gate. This could possibly mean that the true origin point of the game is actually the center of the safezone, and the warp gate is 10km away from that origin in the direction of Eos.
 
 If this were the case, then all the above X-coordinates of the Origin Stations would be -10km, making them much prettier.
 
